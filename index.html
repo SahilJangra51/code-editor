@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Editor</title>
+    <style>
+        :root {
+            --editor-bg: #1e1e1e;
+            --editor-text: #d4d4d4;
+            --panel-bg: #252526;
+            --panel-border: #3c3c3c;
+            --active-tab: #0078d7;
+            --inactive-tab: #2d2d2d;
+            --button-bg: #0078d7;
+            --button-hover: #005fa3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        body {
+            background-color: var(--editor-bg);
+            color: var(--editor-text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: var(--panel-bg);
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .view-toggle button {
+            background-color: var(--button-bg);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .view-toggle button:hover {
+            background-color: var(--button-hover);
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 50px);
+        }
+
+        .editor-container {
+            display: flex;
+            flex-direction: column;
+            width: 50%;
+            border-right: 1px solid var(--panel-border);
+        }
+
+        .tabs {
+            display: flex;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        .tab {
+            padding: 8px 15px;
+            cursor: pointer;
+            background-color: var(--inactive-tab);
+            border-right: 1px solid var(--panel-border);
+        }
+
+        .tab.active {
+            background-color: var(--active-tab);
+        }
+
+        .editor-panels {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .panel {
+            height: 33.33%;
+            display: none;
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .panel textarea {
+            width: 100%;
+            height: 100%;
+            background-color: var(--editor-bg);
+            color: var(--editor-text);
+            border: none;
+            padding: 10px;
+            resize: none;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .preview-container {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-header {
+            background-color: var(--panel-bg);
+            padding: 8px 15px;
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        .preview-frame-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: white;
+        }
+
+        .mobile-frame {
+            width: 375px;
+            height: 667px;
+            margin: 20px auto;
+            border: 10px solid #333;
+            border-radius: 20px;
+            display: none;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .editor-container, .preview-container {
+                width: 100%;
+                height: 50%;
+            }
+
+            .editor-container {
+                border-right: none;
+                border-bottom: 1px solid var(--panel-border);
+            }
+
+            .panel {
+                height: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Code Editor</h1>
+        <div class="view-toggle">
+            <button id="web-view-btn">Web View</button>
+            <button id="mobile-view-btn">Mobile View</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="editor-container">
+            <div class="tabs">
+                <div class="tab active" data-panel="html">HTML</div>
+                <div class="tab" data-panel="css">CSS</div>
+                <div class="tab" data-panel="js">JavaScript</div>
+            </div>
+            <div class="editor-panels">
+                <div class="panel active" id="html-panel">
+                    <textarea id="html-code"><!DOCTYPE html>
+<html>
+<head>
+    <title>My Web Page</title>
+</head>
+<body>
+    <h1>Hello, World!</h1>
+    <p>This is a simple web page.</p>
+    <button id="changeColor">Change Color</button>
+</body>
+</html></textarea>
+                </div>
+                <div class="panel" id="css-panel">
+                    <textarea id="css-code">body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background-color: #f0f0f0;
+}
+
+h1 {
+    color: #0078d7;
+}
+
+button {
+    background-color: #0078d7;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #005fa3;
+}</textarea>
+                </div>
+                <div class="panel" id="js-panel">
+                    <textarea id="js-code">document.getElementById('changeColor').addEventListener('click', function() {
+    const colors = ['#f0f0f0', '#e5c3c6', '#ffebee', '#f3e5f5', '#e8f5e9'];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    document.body.style.backgroundColor = randomColor;
+});</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-container">
+            <div class="preview-header">
+                <span>Preview</span>
+            </div>
+            <div class="preview-frame-container">
+                <iframe id="preview-web" class="preview-frame"></iframe>
+                <iframe id="preview-mobile" class="preview-frame mobile-frame"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const tabs = document.querySelectorAll('.tab');
+        const panels = document.querySelectorAll('.panel');
+        const htmlCode = document.getElementById('html-code');
+        const cssCode = document.getElementById('css-code');
+        const jsCode = document.getElementById('js-code');
+        const previewWeb = document.getElementById('preview-web');
+        const previewMobile = document.getElementById('preview-mobile');
+        const webViewBtn = document.getElementById('web-view-btn');
+        const mobileViewBtn = document.getElementById('mobile-view-btn');
+
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const panelId = tab.getAttribute('data-panel');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Update active panel
+                panels.forEach(p => p.classList.remove('active'));
+                document.getElementById(`${panelId}-panel`).classList.add('active');
+            });
+        });
+
+        // Update preview function
+        function updatePreview() {
+            const html = htmlCode.value;
+            const css = cssCode.value;
+            const js = jsCode.value;
+            
+            const previewContent = `
+                ${html}
+                <style>${css}</style>
+                <script>${js}<\/script>
+            `;
+            
+            // Update both frames
+            [previewWeb, previewMobile].forEach(frame => {
+                const doc = frame.contentDocument || frame.contentWindow.document;
+                doc.open();
+                doc.write(previewContent);
+                doc.close();
+            });
+        }
+
+        // View toggle
+        webViewBtn.addEventListener('click', () => {
+            previewWeb.style.display = 'block';
+            previewMobile.style.display = 'none';
+        });
+
+        mobileViewBtn.addEventListener('click', () => {
+            previewWeb.style.display = 'none';
+            previewMobile.style.display = 'block';
+        });
+
+        // Initial setup
+        updatePreview();
+
+        // Auto-update preview when code changes
+        [htmlCode, cssCode, jsCode].forEach(editor => {
+            editor.addEventListener('input', updatePreview);
+        });
+    </script>
+</body>
+</html>
